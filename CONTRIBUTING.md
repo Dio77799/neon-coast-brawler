@@ -12,6 +12,13 @@ Thanks for helping. A few rules keep the game small and easy to review:
 5. Scripts share the global scope: a top level name can't repeat across files.
 6. Small pull requests, one change each. Say how you tested it (keyboard, mouse or phone).
 
+## How to take an issue
+
+1. Pick one from the pinned **Roadmap** issue or the `good first issue` label.
+2. Comment that you want it. We assign it to you so two people don't do the same work.
+3. If you go quiet for two weeks, the issue opens up again.
+4. For a new idea, open a proposal with the template first.
+
 ## Ideas to start with
 
 * English version of the game (see the open translation issue).
