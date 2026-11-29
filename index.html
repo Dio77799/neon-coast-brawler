@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<!-- Solo se cargan archivos de esta carpeta. Sin conexiones a internet. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+	<meta name="description" content="Juego de navegador: plataformas y combate en una ciudad costera de neón.">
+	<title>Ruta Neón</title>
+	<link rel="icon" href="data:,">
+	<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+	<canvas id="lienzo" aria-label="Juego"></canvas>
+
+	<!-- Pantalla de inicio -->
+	<div id="inicio" class="inicio">
+		<div class="inicio-sol"></div>
+		<div class="inicio-piso"></div>
+		<h1 id="inicioTitulo" class="inicio-titulo">RUTA NEÓN</h1>
+		<p id="inicioSub" class="inicio-sub"></p>
+		<p id="inicioPulsa" class="inicio-pulsa"></p>
+		<p class="inicio-firma">Un juego de James V · github.com/Dio77799/neon-coast-brawler</p>
+	</div>
+
+	<!-- El teléfono: nombre, estilo, ajustes y apps -->
+	<aside id="telefono" class="telefono" aria-label="Teléfono">
+		<div class="tel-barra"><span id="telHora">00:00</span><span class="tel-camara"></span><span class="tel-senal"><i></i><i></i><i></i><i></i></span></div>
+		<div class="tel-cuerpo">
+			<h1 id="telTitulo" class="tel-titulo"></h1>
+			<p id="telSub" class="tel-sub"></p>
+			<label class="tel-etq" for="nombre">Tu nombre</label>
+			<input id="nombre" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Escribe tu nombre">
+			<div class="tel-etq">Tu estilo</div>
+			<div id="estilos" class="estilos"></div>
+			<div class="tel-fila"><button id="btnSonido" class="interruptor" type="button"></button><button id="btnFacil" class="interruptor" type="button"></button></div>
+			<div class="tel-stats"><span id="telDinero" class="tel-dinero"></span><span id="telEstrellas" class="tel-estrellas"></span></div>
+			<div class="tel-apps">
+				<button id="btnColeccion" type="button"><span class="app-ico">▮▮</span>Colección</button>
+				<button id="btnAyuda" type="button"><span class="app-ico">?</span>Cómo se juega</button>
+				<button id="btnLicencia" type="button" hidden><span class="app-ico">★</span>Licencia</button>
+			</div>
+			<button id="btnBorrar" class="tel-borrar" type="button">↻ Empezar de cero</button>
+			<div id="telAviso" class="tel-aviso" role="status"></div>
+		</div>
+	</aside>
+	<button id="btnTelefono" class="btn-telefono" type="button">☰ Teléfono</button>
+
+	<!-- La carta de un distrito -->
+	<div id="carta" class="modal" hidden>
+		<div class="carta">
+			<div id="cartaArte" class="carta-arte"><span id="cartaNum"></span></div>
+			<div class="carta-cuerpo">
+				<div id="cartaEtq" class="carta-etq"></div>
+				<h2 id="cartaNombre"></h2>
+				<p id="cartaResumen"></p>
+				<ul id="cartaObjetivos"></ul>
+				<p id="cartaEstado" class="carta-estado"></p>
+				<div class="carta-botones"><button id="cartaIniciar" class="primario" type="button">INICIAR ▶</button><button id="cartaCerrar" type="button">Cerrar</button></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Diálogo con la gente -->
+	<div id="dialogo" class="dialogo" hidden>
+		<canvas id="retrato" width="96" height="96"></canvas>
+		<div class="dlg-cuerpo"><div id="dlgNombre" class="dlg-nombre"></div><div id="dlgTexto" class="dlg-texto"></div><div id="dlgPista" class="dlg-pista"></div></div>
+	</div>
+
+	<button id="btnMapa" class="btn-mapa" type="button" hidden>◀ Mapa</button>
+
+	<!-- Controles en pantalla (celular y tableta) -->
+	<div id="tactil" class="tactil" hidden>
+		<div class="t-izq"><button data-a="izq" type="button">◀</button><button data-a="der" type="button">▶</button><button data-a="agachar" type="button" class="chico">▼</button></div>
+		<div class="t-der">
+			<button data-a="correr" type="button" class="chico">Correr</button>
+			<button data-a="accion" type="button" class="chico">E</button>
+			<button data-a="escudo" type="button">Escudo</button>
+			<button data-a="atacar" type="button" class="grande">Golpe</button>
+			<button data-a="saltar" type="button" class="grande">Saltar</button>
+		</div>
+	</div>
+	<div id="girar" class="girar" hidden>Gira el teléfono para jugar mejor</div>
+
+	<!-- Cómo se juega -->
+	<div id="ayuda" class="modal" hidden>
+		<div class="ventana">
+			<h2>Cómo se juega</h2>
+			<div class="ayuda-grid">
+				<div><kbd>←</kbd><kbd>→</kbd> o <kbd>A</kbd><kbd>D</kbd> Moverte</div>
+				<div><kbd>↑</kbd> <kbd>W</kbd> o <kbd>Espacio</kbd> Saltar</div>
+				<div><kbd>↓</kbd> o <kbd>S</kbd> Agacharte</div>
+				<div><kbd>Shift</kbd> o <kbd>Q</kbd> Correr</div>
+				<div><kbd>J</kbd> <kbd>F</kbd> o clic: Golpe</div>
+				<div><kbd>K</kbd> <kbd>G</kbd> o clic derecho: Escudo</div>
+				<div><kbd>E</kbd> o <kbd>Enter</kbd> Hablar y usar</div>
+				<div><kbd>Esc</kbd> Volver al mapa</div>
+			</div>
+			<ul class="ayuda-lista">
+				<li><b>Combo:</b> tres golpes seguidos. El tercero pega doble, empuja y rompe la guardia del pesado.</li>
+				<li><b>Escudo (mantener):</b> para los golpes y los discos de frente, pero se cansa: mira la barra azul.</li>
+				<li><b>Bloqueo perfecto:</b> levanta el escudo justo antes del golpe. El rival queda aturdido y le pegas doble; los discos se devuelven.</li>
+				<li>Un <b>!</b> amarillo sobre un rival: va a pegar. Retrocede, cúbrete o pégale primero. Con <b>!!</b> en rojo viene algo especial: si golpea el piso, salta la onda (el escudo no la para).</li>
+				<li>Cada contacto con el que hables te da un corazón más. Caer en un hueco no quita corazones.</li>
+				<li>Hay casetes escondidos en lo alto de cada distrito.</li>
+				<li>Modo fácil: saltas más alto, los rivales avisan con más tiempo y nada te quita corazones.</li>
+			</ul>
+			<button class="primario" data-cerrar type="button">¡A jugar!</button>
+		</div>
+	</div>
+
+	<!-- Colección -->
+	<div id="coleccion" class="modal" hidden>
+		<div class="ventana">
+			<h2>Colección de casetes</h2>
+			<ul id="listaColeccion" class="lista-coleccion"></ul>
+			<button class="primario" data-cerrar type="button">Cerrar</button>
+		</div>
+	</div>
+
+	<!-- Licencia (se imprime o se guarda en PDF desde el navegador) -->
+	<div id="licencia" class="modal" hidden>
+		<div class="ventana ventana-licencia">
+			<div class="licencia-tarjeta" id="tarjetaLicencia">
+				<div class="lic-cabeza"><span id="licTitulo"></span><span id="licNumero"></span></div>
+				<div class="lic-cuerpo">
+					<canvas id="licFoto" width="150" height="150"></canvas>
+					<div class="lic-datos">
+						<div class="lic-nombre" id="licNombre"></div>
+						<p id="licTexto" class="lic-texto"></p>
+						<dl id="licDatos"></dl>
+						<div class="lic-pie"><span>Fecha: <b id="licFecha"></b></span><span class="lic-firma">Firma</span></div>
+					</div>
+				</div>
+				<div class="lic-banda"></div>
+			</div>
+			<div class="carta-botones"><button id="btnImprimir" class="primario" type="button">Imprimir o guardar PDF</button><button data-cerrar type="button">Cerrar</button></div>
+		</div>
+	</div>
+
+	<script src="config.js"></script>
+	<script src="distritos.js"></script>
+	<script src="motor/base.js"></script>
+	<script src="motor/niveles.js"></script>
+	<script src="motor/fisica.js"></script>
+	<script src="motor/combate.js"></script>
+	<script src="motor/dibujo.js"></script>
+	<script src="motor/hud.js"></script>
+	<script src="motor/interfaz.js"></script>
+	<script src="motor/mapa.js"></script>
+	<script src="motor/juego.js"></script>
+</body>
+</html>
